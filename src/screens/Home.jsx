@@ -204,9 +204,11 @@ export default function Home() {
   }
 
  async function handleSkipTour() {
+  await closeTourAndSaveSeen();
 }
 
 async function handleFinishTour() {
+  await closeTourAndSaveSeen();
 }
 
   // DEV: simulate "new day" — move today's logs to yesterday + prep streak
@@ -447,9 +449,9 @@ async function handleFinishTour() {
           <div className="max-w-lg w-full bg-white rounded-2xl p-6 shadow-xl">
             {tourStep === 0 && (
               <>
-                <h2 className="text-xl font-bold mb-2">Welcome to SnapProtein</h2>
+                <h2 className="text-xl font-bold mb-2">Welcome to HydrateSnap</h2>
                 <p className="text-slate-600">
-                  Log your protein with one tap. The ring fills toward your daily target.
+                  Log your water with one tap. The ring fills toward your daily target.
                 </p>
               </>
             )}
@@ -465,7 +467,7 @@ async function handleFinishTour() {
               <>
                 <h2 className="text-xl font-bold mb-2">Quick add & shortcuts</h2>
                 <p className="text-slate-600">
-                  Use +8oz/+12oz/+16g or your own shortcuts. Tap ✎ to customize.
+                  Use +8 oz/+12 oz/+16 oz or your own shortcuts. Tap ✎ to customize.
                 </p>
               </>
             )}
