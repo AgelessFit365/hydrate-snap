@@ -11,10 +11,10 @@ function uid() {
 
 const DEFAULT_TARGET = 105;
 const DEFAULT_SHORTCUTS = [
-  { name: "Chicken", grams: 30 },
-  { name: "Greek yogurt", grams: 20 },
-  { name: "Whey shake", grams: 25 },
-  { name: "Custom", grams: 0 },
+  { name: "Glass", grams: 8 },
+  { name: "Bottle", grams: 16 },
+  { name: "Large bottle", grams: 24 },
+  { name: "Tumbler", grams: 32 },
 ];
 
 export default function Home() {
@@ -39,9 +39,9 @@ export default function Home() {
   // shortcut editor
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(0);
-  const [editingInitial, setEditingInitial] = useState({ name: "", grams: 0 });
+  const [editingInitial, setEditingInitial] = useState({ name: "", ounces: 0 });
 
-  const total = logs.reduce((sum, l) => sum + (Number(l?.grams) || 0), 0);
+  const total = logs.reduce((sum, l) => sum + (Number(l?.ounces) || 0), 0);
   const remaining = Math.max(dailyTarget - total, 0);
   const pct = Math.min(Math.round((total / Math.max(dailyTarget, 1)) * 100), 100);
 
@@ -80,13 +80,13 @@ export default function Home() {
   }
 
   // reliable order: read prefs -> compute streak -> write log -> save prefs
-  async function addProtein(grams, source = "Quick Add", method = "quick_add") {
-    const g = Number(grams);
-    if (!g || g <= 0) return;
+  async function addWater(ounces, source = "Quick Add", method = "quick_add") {
+    const oz = Number(ounces);
+    if (!oz || oz <= 0) return;
 
     // milestones before changing state
     const before = total;
-    const after = before + g;
+    const after = before + oz;
     const fracBefore = before / Math.max(dailyTarget, 1);
     const fracAfter = after / Math.max(dailyTarget, 1);
 
@@ -100,7 +100,7 @@ export default function Home() {
     const log = {
       id: uid(),
       dateISO: todayISO(),
-      grams: g,
+      ounces: oz,
       source,
       note: "",
       updatedAt: new Date().toISOString(),
@@ -108,11 +108,7 @@ export default function Home() {
 
     await storage.addLog(log);
 
-    posthog.capture('protein_logged', {
-  grams: g,
-  method,
-  source,
-});
+
     setLogs((prev) => [...prev, log]);
 
     // 4) persist prefs and update badge
@@ -137,7 +133,7 @@ export default function Home() {
   }
 
   async function handleCustomAdd() {
-  await addProtein(Number(custom || 0), "Custom", "custom");
+  await addWater(Number(custom || 0), "Custom", "custom");
 }
 
   async function handleUndo() {
@@ -164,7 +160,7 @@ export default function Home() {
   // ---------- Shortcuts: edit/save ----------
   function openEditor(index) {
     setEditingIndex(index);
-    setEditingInitial(shortcuts[index] || { name: "", grams: 0 });
+    setEditingInitial(shortcuts[index] || { name: "", ounces: 0 });
     setEditorOpen(true);
   }
 
@@ -207,14 +203,10 @@ export default function Home() {
     setTourStep(0);
   }
 
-  async function handleSkipTour() {
-  posthog.capture('tour_skipped');
-  await closeTourAndSaveSeen();
+ async function handleSkipTour() {
 }
 
 async function handleFinishTour() {
-  posthog.capture('tour_completed');
-  await closeTourAndSaveSeen();
 }
 
   // DEV: simulate "new day" — move today's logs to yesterday + prep streak
@@ -264,8 +256,8 @@ async function handleFinishTour() {
         {/* Header row with streak badge */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">SnapProtein</h1>
-            <p className="text-slate-500 mt-1">Quick-add your protein and watch the ring fill.</p>
+            <h1 className="text-3xl font-extrabold tracking-tight">HydrateSnap</h1>
+            <p className="text-slate-500 mt-1">Quick-add your water and watch your progress fill the ring.</p>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">Streak</span>
@@ -281,13 +273,13 @@ async function handleFinishTour() {
             <div className="w-40 h-40 rounded-full grid place-items-center" style={ringStyle}>
               <div className="w-32 h-32 bg-white rounded-full grid place-items-center border border-slate-200">
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold">{total}g</div>
-                  <div className="text-xs text-slate-500 mt-1">completed of {dailyTarget}g</div>
+                  <div className="text-3xl font-extrabold">{total} oz</div>
+                  <div className="text-xs text-slate-500 mt-1">completed of {dailyTarget} oz</div>
                 </div>
               </div>
             </div>
             <div className="text-slate-600 text-sm mt-3">
-  <span className="font-semibold">{remaining}g</span> left today • {pct}% complete
+  <span className="font-semibold">{remaining} oz</span> left today • {pct}% complete
 </div>
           </div>
 
@@ -297,21 +289,21 @@ async function handleFinishTour() {
             <div className="grid grid-cols-3 gap-3">
               <button
                 className="h-12 rounded-xl bg-blue-600 text-white font-semibold shadow-sm hover:opacity-95"
-                onClick={() => addProtein(20, "Quick Add", "quick_add")}
+                onClick={() => addWater(8, "Quick Add", "quick_add")}
               >
-                +20g
+                +8 oz
               </button>
               <button
                 className="h-12 rounded-xl bg-blue-600 text-white font-semibold shadow-sm hover:opacity-95"
-                onClick={() => addProtein(25, "Quick Add", "quick_add")}
+                onClick={() => addWater(12, "Quick Add", "quick_add")}
               >
-                +25g
+                +12 oz
               </button>
               <button
                 className="h-12 rounded-xl bg-blue-600 text-white font-semibold shadow-sm hover:opacity-95"
-                onClick={() => addProtein(30, "Quick Add", "quick_add")}
+                onClick={() => addWater(16, "Quick Add", "quick_add")}
               >
-                +30g
+                +16 oz
               </button>
             </div>
 
@@ -319,7 +311,7 @@ async function handleFinishTour() {
                        <div className="mt-3 flex items-center gap-3">
               <input
                 type="number"
-                placeholder="Grams"
+                placeholder="Ounces"
                 inputMode="numeric"
                 className="w-28 sm:w-36 h-12 px-4 rounded-xl border border-slate-300 outline-none"
                 value={custom}
@@ -336,7 +328,7 @@ async function handleFinishTour() {
 
           {/* Shortcuts (editable) */}
           <div className="mt-6">
-            <div className="font-semibold mb-2">Food shortcuts</div>
+            <div className="font-semibold mb-2">Drink shortcuts</div>
 
             {/* 2×2 grid, large tap targets */}
             <div className="grid grid-cols-2 gap-3">
@@ -344,11 +336,11 @@ async function handleFinishTour() {
                 <div key={i} className="relative">
                   <button
                     className="w-full h-16 rounded-xl border border-slate-300 hover:bg-slate-50 text-left px-4"
-                    onClick={() => addProtein(s.grams, s.name, "shortcut")}
-                    title={`${s.name} • ${s.grams}g`}
+                    onClick={() => addWater(s.grams, s.name, "shortcut")}
+                    title={`${s.name} • ${s.grams} oz`}
                   >
                     <div className="font-semibold">{s.name || "Shortcut"}</div>
-                    <div className="text-xs text-slate-500">{Number(s.grams) || 0}g</div>
+                    <div className="text-xs text-slate-500">{Number(s.grams) || 0} oz</div>
                   </button>
 
                   {/* tiny pencil in top-right */}
@@ -400,15 +392,15 @@ async function handleFinishTour() {
             <div className="rounded-xl border border-slate-200 overflow-hidden">
               {logs.length === 0 ? (
                 <div className="p-4 text-sm text-slate-500">
-                  No entries yet — try a quick-add or a food shortcut.
+                  No entries yet — try a quick-add or a water shortcut.
                 </div>
               ) : (
                 <table className="w-full text-sm">
                   <tbody>
                     {logs.map((l) => (
                       <tr key={l.id} className="border-b border-slate-100 last:border-0">
-                        <td className="p-3">{l.source || "Protein"}</td>
-                        <td className="p-3 text-right font-semibold">{l.grams}g</td>
+                        <td className="p-3">{l.source || "Water"}</td>
+                        <td className="p-3 text-right font-semibold">{l.ounces} oz</td>
                       </tr>
                     ))}
                   </tbody>
@@ -420,12 +412,12 @@ async function handleFinishTour() {
           <p className="text-center text-slate-600 text-sm mt-6">
             Need a quick reference?{" "}
             <a href="#lookup" className="text-blue-600 hover:underline">
-              Protein Lookup
+              Hydration Tips
             </a>
           </p>
 
           <div className="text-center text-slate-400 text-xs mt-4">
-            Tip: hit 27g per meal to stay on pace.
+            Tip: start your day with 12–16 oz of water.
           </div>
         </div>
       </div>
@@ -473,7 +465,7 @@ async function handleFinishTour() {
               <>
                 <h2 className="text-xl font-bold mb-2">Quick add & shortcuts</h2>
                 <p className="text-slate-600">
-                  Use +20g/+25g/+30g or your own shortcuts. Tap ✎ to customize.
+                  Use +8oz/+12oz/+16g or your own shortcuts. Tap ✎ to customize.
                 </p>
               </>
             )}
